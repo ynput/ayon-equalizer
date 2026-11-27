@@ -5,7 +5,7 @@
 
 [project]
 name = "ayon-equalizer"
-version = "0.2.2+dev"
+version = "0.2.3"
 description = "3DEqualizer Addon for AYON"
 authors = [
     { name = "Ynput Team", email = "team@ynput.io" }
