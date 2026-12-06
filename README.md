@@ -7,7 +7,7 @@ This is addon providing integration of [3DEqualizer4 from Science-D-Vision](http
 Integration includes:
 
 - Workfiles
-- Loading plates (cameras)
+- Loading plates (cameras) and single images as reference frames
 - Publishing scripts to Maya and Nuke
 - Publishing of lens data
 
