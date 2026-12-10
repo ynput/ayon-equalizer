@@ -126,7 +126,8 @@ class InstallQtBinding(PreLaunchHook):
 
         # Install PySide2/PySide6 in 3de4's python
         if platform == "windows":
-            result = self.install_pyside_windows(python_executable)
+            result = self.install_pyside_windows(
+                python_executable, pyside_name)
         else:
             result = self.install_pyside(python_executable, pyside_name)
 
@@ -138,8 +139,9 @@ class InstallQtBinding(PreLaunchHook):
                 "Failed to install %s module to 3de4.", pyside_name)
 
     def install_pyside_windows(
-            self, python_executable: Path) -> Union[None, int]:
-        """Install PySide2 python module to 3de4's python.
+            self, python_executable: Path, pyside_name: str
+    ) -> Union[None, int]:
+        """Install PySide2/6 python module to 3de4's python.
 
         Installation requires administration rights that's why it is required
         to use "pywin32" module which can execute command's and ask for
@@ -167,10 +169,10 @@ class InstallQtBinding(PreLaunchHook):
 
         with contextlib.suppress(pywintypes.error):
             # Parameters
-            # - use "-m pip" as module pip to install PySide2 and argument
+            # - use "-m pip" as module pip to install PySide2/6 and argument
             #   "--ignore-installed" is to force install module to 3de4's
             #   site-packages and make sure it is binary compatible
-            parameters = "-m pip install --ignore-installed PySide2"
+            parameters = f"-m pip install --ignore-installed {pyside_name}"
 
             # Execute command and ask for administrator's rights
             process_info = ShellExecuteEx(
