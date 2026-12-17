@@ -49,6 +49,8 @@ class LoadPlate(load.LoaderPlugin):
     icon = "code-fork"
     color = "orange"
 
+    camera_type = "SEQUENCE"
+
     def load(self, context: dict, name: Optional[str] = None,
              namespace: Optional[str] = None,
              options: Optional[dict] = None) -> None:
@@ -60,27 +62,13 @@ class LoadPlate(load.LoaderPlugin):
         file_path = self.filepath_from_context(context)
         file_path = self.format_path(file_path, repre_entity)
 
-        camera = tde4.createCamera("SEQUENCE")
+        camera = tde4.createCamera(self.camera_type)
         tde4.setCameraName(camera, name)
         camera_name = tde4.getCameraName(camera)
 
         self.log.debug("Loading: %s {file_path} into %s{camera_name}")
 
-        # set the path to sequence on the camera
-        tde4.setCameraPath(camera, file_path)
-
-        # set the sequence attributes star/end/step
-        start_frame = (int(version_attributes.get("frameStart")) -
-                       int(version_attributes.get("handleStart", 0)))
-        end_frame = (int(version_attributes.get("frameEnd")) +
-                     int(version_attributes.get("handleEnd", 0)))
-        tde4.setCameraSequenceAttr(camera, start_frame, end_frame, 1)
-
-        # set the camera offset to be the first frame of file sequence
-        tde4.setCameraFrameOffset(camera, start_frame)
-
-        # set frame rate
-        tde4.setCameraFPS(camera, float(version_attributes.get("fps", 0)))
+        self._set_camera_image(camera, file_path, version_attributes)
 
         container = Container(
             name=name,
@@ -113,6 +101,21 @@ class LoadPlate(load.LoaderPlugin):
         file_path = get_representation_path(repre_entity)
         file_path = self.format_path(file_path, repre_entity)
 
+        self._set_camera_image(camera, file_path, version_attributes)
+
+        self.log.info(
+            "Updating: %s into %s",
+            file_path, container["namespace"])
+        container["representation"] = repre_entity["id"]
+        container["version"] = str(version_entity["version"])
+
+        EqualizerHost.get_host().add_container(Container(**container))
+        tde4.updateGUI()
+
+    @staticmethod
+    def _set_camera_image(
+            camera: str, file_path: str, version_attributes: dict) -> None:
+        """Set the image sequence and its frame range on the camera."""
         # set the path to sequence on the camera
         tde4.setCameraPath(camera, file_path)
 
@@ -128,15 +131,6 @@ class LoadPlate(load.LoaderPlugin):
 
         # set frame rate
         tde4.setCameraFPS(camera, float(version_attributes.get("fps", 0)))
-
-        self.log.info(
-            "Updating: %s into %s",
-            file_path, container["namespace"])
-        container["representation"] = repre_entity["id"]
-        container["version"] = str(version_entity["version"])
-
-        EqualizerHost.get_host().add_container(Container(**container))
-        tde4.updateGUI()
 
     def switch(self, container: dict, context: dict) -> None:
         """Switch the image sequence on the current camera."""
